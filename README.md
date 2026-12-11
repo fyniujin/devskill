@@ -28,6 +28,7 @@ https://atomgit.com/fyniujin/devskill
 | skill-security-checker | v3.7.0 | Skill Security — 安全审计扫描器，审一下这个 skill、装之前帮我查查、这个 skill 安全吗？守护模式（--gate 安装前自动拦截，三档 exit code 0/1/2，宿主可调用不驻留）、一键快扫 30 秒出三档裁定（✅干净/⚠️可疑/🚫恶意）+ Top3 风险 + 一句话理由；指纹库每日静默增量更新（失败保留旧库+标注数据时点）、拦截日志（JSONL 装机审计，90 天可回溯）、给老板的一页纸报告（中文零术语 HTML 可导 PDF）、版本安全 diff（新增风险标红）；全量模式覆盖轻量 SAST 污点追踪、规则引擎、社区规则、提示注入 ML 检测、系统级行为捕获、动态沙箱、供应链风险分析、OSV.dev 离线数据包、锁文件深度解析、恶意 Skill 指纹库、健康度与合规检查、全局排除配置、CI/CD 集成、JSON/HTML/SARIF 报告生成。 |
 | cn-model-gateway | v2.1.0 | 国产大模型统一 MCP 服务器（v2.1.0 网关 2.0），通过标准 JSON-RPC 2.0 协议为 Claude Code / Cursor / Cline 等 Agent 框架提供 DeepSeek、通义千问、智谱 GLM、Kimi、腾讯混元、火山豆包、MiniMax、零一万物、百川智能、阶跃星辰十家模型的统一调用接口。13 个 MCP 工具（ask_model/describe_image/embed_text/rerank/audio_transcribe/video_understand/batch_submit/batch_result/list_providers/health_check/health_report/key_pool_health/member_report）+ 3 个标准资源（models://catalog 模型目录/usage://summary 用量快照/cn-model-gateway://status 网关状态，支持订阅变更）+ 2 个 prompt 模板。内置采样级策略路由（auto/cheap/quality，与 router 同源决策）、Key 池（同厂商多 Key 轮询+429 自动换 Key）、局域网多租户（成员用量分摊）、统一错误映射（429/451/余额不足/内容审查四类 + 中文处置建议）、Function Calling 归一（6 厂商 OpenAI 风格出入参 + 多轮链路）、流式 SSE 输出+心跳保活+断线重连、每日健康晨报 + 厂商变更雷达（3σ 异常检测）、使用量统计、硬件感知并发控制、SQLite WAL 批量任务队列、自动故障转移、环境变量优先读取 API key。支持多模态视觉、5 个非 MCP 框架适配器、性能基准测试和 Token 价格追踪。config.json 填写 api_key（单值或数组）即可启动，无需 GPU、不做微调、不做私有部署，只做标准 MCP 协议网关。 |
 | privacy-search | v2.1.0 | 隐私优先的多引擎并行搜索 Skill，十大搜索引擎并行检索。V2.1 新增可信答案 RAG-lite（本地 TF-IDF，结论/依据/反证三段，零 Key）和隐私量化报告（隐私分数+档案周报+DNS 泄露提示+SearXNG 一键自检）；无源论断标注保留；答案缓存「上次搜过」提示。V1.9 可信度标记与口语化错误建议。V1.8 可信合成与垂直搜索。V1.7 MCP Server。 |
+| workbuddywiki-tools | v1.0.0 | 通过 HTTP API 访问 WorkBuddyWiki：搜索 WorkBuddy 教程文章、热门推荐、归档浏览、标签分类、页面发现。触发词：WorkBuddyWiki、workbuddy、订阅、WorkBuddy 教程。 |
 
 ---
 
@@ -409,6 +410,15 @@ your-skill-name/
 | v1.2.0 | 2026-07-28 | 增加：结果缓存与搜索历史（TTL可配、容量上限自动淘汰、--no-cache/--clear-cache/--history/--cache-stats）；增加：统一HTTP出口模块，隐私头/UA池/代理/自动重试对全部引擎一致生效；增加：每引擎多套备选选择器与解析诊断分类（无结果/被拦截/选择器失效）；增加：--selftest引擎连通性体检、--list-engines引擎清单、--privacy-report隐私摘要；增加：bangs快捷语法透传本地SearXNG；增加：运行日志模块，级别可配且默认不记录查询词原文；增加：排序权重可在配置中调整；优化：SimHash改为按位加权投票的标准实现；优化：排序改为共识度/位次/相关度/权威度/域名质量多因子加权；优化：jieba改为懒加载，模块导入耗时从0.9秒降至0.1秒；优化：识别搜索引擎跳转链接并降权，提升跨引擎去重准确度；优化：跳转中转地址与同标题直链合并为一条，同一页面不再重复占位并优先展示直链；优化：标题归并容忍全半角标点差异与截断尾缀，跨引擎去重召回率提升；优化：结果列表标注全部收录引擎与引擎数量，直观体现交叉验证；修复：去重时保留被合并条目的引擎来源与最优位次，共识度因子恢复生效；修复：共识度分母改用实际发起搜索的引擎数，部分引擎失败时不再虚高；修复：缓存路径非法时改为静默降级，不再中断搜索；修复：隐私模式配置兼容 default_mode 与 mode 两种键名并容忍大小写，写法有误时不再静默按普通模式运行；修复：版本号改为从SKILL.md解析，更新提醒不再误报；修复：引擎清单收归注册表，隐私报告屏蔽引擎统计由6项补全至10项；修复：num_results、searxng.enabled、logging三项配置由声明改为实际生效；修复：strict模式下显式指定的非白名单引擎改为拒绝，避免隐私承诺被绕过；修复：缺少依赖时改为提示可直接执行的安装命令与虚拟环境建议，不再抛出裸报错；修复：一键安装脚本标题版本号改为从SKILL.md解析，不再显示旧版本；修复：--privacy-report可单独运行，不再要求同时提供搜索关键词；修复：更新提示框按显示列数对齐并对超长内容折行，中文标签与下载链接不再错位或被截断；增加：引擎返回结果数远低于预期时提示可能触发限流，不再只在零结果时诊断；增加：识别引擎兜底响应，整体结果与查询词关联过弱时按引擎提示核对其他来源；修复：测试包在导入与退出时清理字节码缓存，运行测试不再向仓库写入pyc文件；调整：strict引擎全部失败时默认停止搜索而非降级到国内引擎，需经--allow-fallback显式授权 |
 | v1.1.0 | 2026-07-19 | 增加5个国内可用备选引擎（Yandex/Startpage/Qwant/Brave/Ecosia）；strict模式自动降级与故障转移；增强错误分类（网络/配置/引擎三类）；增加10+FAQ与常见错误反模式对照；增加normal/strict模式搜索输出示例；增加5分钟快速上手指南QUICK_START.md；增加一键安装脚本quick_setup.py |
 | v1.0.0 | 2026-07-18 | 初始版本发布：多引擎并行搜索（F1）；SearXNG本地实例双路径部署（F2）；隐私模式normal/strict切换（F3）；版本更新检查提醒（死规则11）；SimHash去重与交叉验证排序 |
+
+</details>
+
+<details>
+<summary>workbuddywiki-tools - 点击展开</summary>
+
+| 版本 | 日期 | 本次更新 |
+|------|------|---------|
+| v1.0.0 | 2026-12-11 | 增加：WorkBuddyWiki HTTP API 访问能力，含全文搜索、归档浏览、热门文章、标签分类、页面发现与 RSS 订阅；增加：场景路由表与 API 参考文档 |
 
 </details>
 
